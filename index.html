@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Академия — Управление учебным контентом</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --bg-soft: #111725;
+    --panel: #151c2c;
+    --panel-2: #1a2233;
+    --border: #232d42;
+    --border-soft: #1c2537;
+    --text: #e8edf7;
+    --text-dim: #8b98b4;
+    --text-mute: #5c6883;
+    --accent: #6c8cff;
+    --accent-2: #8f6cff;
+    --gold: #d4af37;
+    --gold-soft: #b8963f;
+    --green: #38d39f;
+    --red: #ff6b6b;
+    --blue: #4dabf7;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 10px 30px rgba(0,0,0,.45);
+    --shadow-soft: 0 4px 14px rgba(0,0,0,.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(108,140,255,.10), transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, rgba(143,108,255,.10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- HEADER ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(11,15,23,.72);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .topbar-inner {
+    max-width: 1240px; margin: 0 auto;
+    padding: 16px 28px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center;
+    font-size: 20px;
+    box-shadow: 0 8px 24px rgba(108,140,255,.35);
+    position: relative;
+  }
+  .brand-logo::after {
+    content: ''; position: absolute; inset: 0; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(255,255,255,.25), transparent 60%);
+  }
+  .brand-title { font-size: 17px; font-weight: 700; letter-spacing: .3px; }
+  .brand-sub { font-size: 11.5px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 1.6px; margin-top: 1px; }
+
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  /* ---------- BUTTONS ---------- */
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 16px; border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .18s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--panel-2); border-color: #2f3d59; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent; color: #fff;
+    box-shadow: 0 6px 18px rgba(108,140,255,.35);
+  }
+  .btn.primary:hover { box-shadow: 0 8px 22px rgba(108,140,255,.5); }
+  .btn.gold {
+    background: linear-gradient(135deg, #e8c96b, var(--gold));
+    border-color: transparent; color: #1a1400;
+    box-shadow: 0 6px 18px rgba(212,175,55,.28);
+  }
+  .btn.gold:hover { box-shadow: 0 8px 22px rgba(212,175,55,.42); }
+  .btn.ghost { background: transparent; }
+  .btn.danger { color: var(--red); border-color: rgba(255,107,107,.3); }
+  .btn.danger:hover { background: rgba(255,107,107,.1); border-color: rgba(255,107,107,.55); }
+  .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; gap: 5px; }
+  .btn.icon { padding: 6px 9px; font-size: 13px; }
+  .btn.icon.sm { padding: 4px 7px; font-size: 12px; }
+
+  /* ---------- MAIN ---------- */
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px; }
+
+  .empty-state {
+    text-align: center; padding: 90px 24px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    background: rgba(21,28,44,.4);
+  }
+  .empty-state .icon { font-size: 54px; opacity: .5; margin-bottom: 16px; }
+  .empty-state h3 { font-size: 19px; font-weight: 600; margin-bottom: 6px; }
+  .empty-state p { color: var(--text-dim); margin-bottom: 22px; }
+
+  /* ---------- SUBJECT CARD ---------- */
+  .subject {
+    background: linear-gradient(180deg, rgba(21,28,44,.9), rgba(17,23,37,.9));
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+    transition: border-color .25s ease, box-shadow .25s ease;
+  }
+  .subject:hover { border-color: #2a3856; }
+
+  .row-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; padding: 16px 20px;
+    cursor: pointer; user-select: none;
+    transition: background .15s ease;
+  }
+  .row-head:hover { background: rgba(255,255,255,.02); }
+
+  .head-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
+  .chev {
+    width: 20px; height: 20px; flex-shrink: 0;
+    display: grid; place-items: center;
+    color: var(--text-mute);
+    transition: transform .25s cubic-bezier(.4,0,.2,1), color .2s;
+  }
+  .chev svg { width: 12px; height: 12px; }
+  .open > .row-head .chev, .row-head.open .chev { transform: rotate(90deg); color: var(--accent); }
+
+  .level-icon {
+    width: 38px; height: 38px; flex-shrink: 0;
+    border-radius: 11px; display: grid; place-items: center; font-size: 18px;
+    background: var(--panel-2); border: 1px solid var(--border);
+  }
+  .subject > .row-head .level-icon {
+    background: linear-gradient(135deg, rgba(108,140,255,.22), rgba(143,108,255,.22));
+    border-color: rgba(108,140,255,.35);
+  }
+  .class .level-icon { background: rgba(77,171,247,.13); border-color: rgba(77,171,247,.28); font-size: 16px; }
+  .section .level-icon { background: rgba(56,211,159,.11); border-color: rgba(56,211,159,.24); font-size: 15px; }
+  .topic .level-icon { background: rgba(212,175,55,.11); border-color: rgba(212,175,55,.24); font-size: 14px; }
+
+  .title-block { min-width: 0; }
+  .title-main { font-weight: 600; font-size: 15.5px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .subject .title-main { font-size: 16.5px; }
+  .title-sub { font-size: 12px; color: var(--text-mute); margin-top: 2px; }
+
+  .count-pill {
+    font-size: 11px; font-weight: 600;
+    padding: 2px 9px; border-radius: 20px;
+    background: var(--panel-2); color: var(--text-dim);
+    border: 1px solid var(--border);
+    letter-spacing: .2px;
+  }
+
+  .head-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* ---------- BADGES ---------- */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 9px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; letter-spacing: .2px;
+    border: 1px solid transparent;
+  }
+  .badge.ok   { background: rgba(56,211,159,.12); color: var(--green); border-color: rgba(56,211,159,.25); }
+  .badge.no   { background: rgba(255,107,107,.11); color: var(--red);   border-color: rgba(255,107,107,.25); }
+  .badge.pres { background: rgba(77,171,247,.12); color: var(--blue);  border-color: rgba(77,171,247,.25); }
+
+  /* ---------- CHILDREN ---------- */
+  .children {
+    display: none;
+    padding: 0 16px 14px 42px;
+    border-top: 1px solid var(--border-soft);
+  }
+  .open > .children { display: block; animation: slideDown .28s ease; }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .class, .section {
+    background: rgba(26,34,51,.55);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    margin-top: 12px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .class:hover, .section:hover { border-color: #2a3856; }
+  .class > .row-head, .section > .row-head { padding: 12px 16px; }
+  .class > .children { padding: 0 12px 12px 34px; }
+  .section > .children { padding: 0 12px 12px 34px; }
+
+  /* ---------- TOPIC ---------- */
+  .topic {
+    background: rgba(15,20,32,.65);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    margin-top: 10px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .topic:hover { border-color: #2f3d59; }
+  .topic > .row-head { padding: 12px 16px; }
+  .topic > .children { padding: 0 16px 16px; }
+
+  .topic-body { margin-top: 6px; }
+  .theory-block {
+    margin-top: 10px;
+    background: rgba(11,15,23,.6);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 13px; line-height: 1.6;
+    color: #c5cee0; white-space: pre-wrap;
+    max-height: 260px; overflow-y: auto;
+  }
+  .theory-block::-webkit-scrollbar { width: 6px; }
+  .theory-block::-webkit-scrollbar-thumb { background: #2c3a55; border-radius: 3px; }
+
+  .files-group { margin-top: 12px; }
+  .files-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px;
+    color: var(--text-mute); font-weight: 600; margin-bottom: 7px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .files-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  .file-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px 6px 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12.5px; color: #c5cee0; text-decoration: none;
+    transition: all .16s ease;
+    max-width: 100%;
+  }
+  .file-chip:hover { background: #222c43; border-color: #34466a; color: #fff; transform: translateY(-1px); }
+  .file-chip .ext { font-size: 13px; }
+  .file-chip .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+  .file-chip.theory { border-color: rgba(108,140,255,.28); }
+  .file-chip.pres { border-color: rgba(77,171,247,.28); }
+  .file-chip.pr { border-color: rgba(56,211,159,.28); }
+
+  /* ---------- MODAL ---------- */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(5,8,14,.72);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .22s ease;
+  }
+  .modal-backdrop.show { opacity: 1; pointer-events: auto; }
+  .modal {
+    background: linear-gradient(180deg, var(--panel), var(--bg-soft));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    width: 100%; max-width: 680px;
+    max-height: 92vh; overflow-y: auto;
+    box-shadow: var(--shadow);
+    transform: translateY(14px) scale(.98);
+    transition: transform .25s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .modal-backdrop.show .modal { transform: translateY(0) scale(1); }
+  .modal::-webkit-scrollbar { width: 8px; }
+  .modal::-webkit-scrollbar-thumb { background: #2c3a55; border-radius: 4px; }
+
+  .modal-head {
+    padding: 22px 26px 6px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+  }
+  .modal-head h3 { font-size: 18px; font-weight: 700; letter-spacing: .2px; }
+  .modal-head .sub { font-size: 12.5px; color: var(--text-mute); margin-top: 3px; }
+  .close-x {
+    width: 32px; height: 32px; flex-shrink: 0;
+    border-radius: 9px; border: 1px solid var(--border);
+    background: transparent; color: var(--text-dim);
+    cursor: pointer; font-size: 16px;
+    display: grid; place-items: center;
+    transition: all .15s;
+  }
+  .close-x:hover { background: var(--panel-2); color: var(--text); }
+
+  .modal-body { padding: 14px 26px 22px; }
+  .modal-foot {
+    display: flex; justify-content: flex-end; gap: 10px;
+    padding: 16px 26px 22px;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .field { margin-top: 16px; }
+  .field:first-child { margin-top: 4px; }
+  .field label {
+    display: block; font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-dim); margin-bottom: 7px;
+  }
+  .field input[type=text], .field textarea {
+    width: 100%; padding: 11px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text); font-family: inherit; font-size: 14px;
+    transition: border-color .18s, box-shadow .18s;
+  }
+  .field input[type=text]:focus, .field textarea:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(108,140,255,.18);
+  }
+  .field textarea { resize: vertical; min-height: 96px; line-height: 1.55; }
+
+  .upload-zone {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    background: rgba(11,15,23,.4);
+    cursor: pointer;
+    transition: all .18s;
+    font-size: 13px; color: var(--text-dim);
+  }
+  .upload-zone:hover { border-color: var(--accent); background: rgba(108,140,255,.06); color: var(--text); }
+  .upload-zone .ic { font-size: 18px; }
+  .upload-zone input { display: none; }
+
+  .file-edit-list { margin-top: 9px; display: flex; flex-direction: column; gap: 6px; }
+  .file-edit-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--bg); border: 1px solid var(--border-soft);
+    border-radius: 8px; font-size: 13px;
+  }
+  .file-edit-item .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-edit-item button {
+    background: transparent; border: none; color: var(--red);
+    cursor: pointer; font-size: 15px; padding: 2px 6px; border-radius: 5px;
+    transition: background .15s;
+  }
+  .file-edit-item button:hover { background: rgba(255,107,107,.12); }
+
+  .pr-options { display: flex; gap: 9px; flex-wrap: wrap; }
+  .pr-options label {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 15px; border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 13px; font-weight: 500; text-transform: none;
+    letter-spacing: 0; color: var(--text-dim);
+    cursor: pointer; transition: all .18s;
+  }
+  .pr-options label:hover { border-color: #34466a; color: var(--text); }
+  .pr-options input { accent-color: var(--accent); }
+  .pr-options label:has(input:checked) {
+    border-color: var(--accent);
+    background: rgba(108,140,255,.1);
+    color: var(--text);
+  }
+
+  .hint { font-size: 11.5px; color: var(--text-mute); margin-top: 6px; line-height: 1.5; }
+
+  /* toast */
+  .toast-wrap { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2000; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .toast {
+    padding: 11px 20px; border-radius: 11px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    box-shadow: var(--shadow-soft); font-size: 13px;
+    animation: toastIn .3s ease;
+  }
+  .toast.ok { border-color: rgba(56,211,159,.4); color: var(--green); }
+  .toast.err { border-color: rgba(255,107,107,.4); color: var(--red); }
+  @keyframes toastIn { from { opacity:0; transform: translateY(10px);} to {opacity:1; transform: translateY(0);} }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 16px; }
+    .topbar-inner { padding: 14px 16px; }
+    .children { padding-left: 20px; }
+    .class > .children, .section > .children { padding-left: 20px; }
+    .head-actions .btn.sm span.txt { display: none; }
+    .title-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">🎓</div>
+      <div>
+        <div class="brand-title">Академия</div>
+        <div class="brand-sub">Управление контентом</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn primary" onclick="openSubjectModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Добавить предмет
+      </button>
+      <button class="btn gold" onclick="saveJSON()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+        Сохранить
+      </button>
+      <button class="btn" onclick="document.getElementById('jsonInput').click()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Загрузить
+      </button>
+      <input type="file" id="jsonInput" accept=".json" style="display:none" onchange="loadJSON(event)">
+      <button class="btn danger" onclick="resetAll()" title="Очистить всё">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="tree"></div>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop"></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* =========================================================
+   МОДЕЛЬ ДАННЫХ
+   subject: { id, name, classes: [{ id, name, sections: [{ id, name,
+     topics: [{ id, name, theoryText, theoryFiles:[{name,data}],
+       presentationFiles:[{name,data}], prType:'no'|'in_pres'|'yes',
+       prFiles:[{name,data}] }] }] }] }
+   ========================================================= */
+let data = [];
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+/* ---------- ХРАНИЛИЩЕ РАСКРЫТЫХ УЗЛОВ ---------- */
+const openSet = new Set();
+
+function isOpen(id) { return openSet.has(id); }
+function toggleOpen(id, ev) {
+  if (ev) ev.stopPropagation();
+  if (openSet.has(id)) openSet.delete(id); else openSet.add(id);
+  render();
+}
+
+/* ---------- ЭКРАНИРОВАНИЕ ---------- */
+const esc = s => String(s == null ? '' : s)
+  .replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CHEV = '<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
+
+/* ---------- РЕНДЕР ---------- */
+function render() {
+  const root = document.getElementById('tree');
+  if (!data.length) {
+    root.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">📚</div>
+        <h3>Библиотека пуста</h3>
+        <p>Добавьте первый предмет, чтобы начать структурировать учебные материалы</p>
+        <button class="btn primary" onclick="openSubjectModal()">➕ Добавить предмет</button>
+      </div>`;
+    return;
+  }
+  root.innerHTML = data.map(subject => renderSubject(subject)).join('');
+}
+
+function renderSubject(s) {
+  const clsCount = (s.classes || []).length;
+  const open = isOpen(s.id);
+  const body = open ? `
+    <div class="children">
+      ${ (s.classes || []).length
+          ? s.classes.map(c => renderClass(s.id, c)).join('')
+          : `<div class="hint" style="padding:10px 0 4px">Нет классов. Нажмите «Класс», чтобы добавить.</div>` }
+    </div>` : '';
+  return `
+  <div class="subject ${open ? 'open' : ''}">
+    <div class="row-head" onclick="toggleOpen('${s.id}', event)">
+      <div class="head-left">
+        ${CHEV}
+        <div class="level-icon">📘</div>
+        <div class="title-block">
+          <div class="title-main">${esc(s.name)}
+            <span class="count-pill">${clsCount} ${plural(clsCount,'класс','класса','классов')}</span>
+          </div>
+          <div class="title-sub">Предмет</div>
+        </div>
+      </div>
+      <div class="head-actions" onclick="event.stopPropagation()">
+        <button class="btn sm" onclick="addClass('${s.id}')" title="Добавить класс">➕ <span class="txt">Класс</span></button>
+        <button class="btn sm ghost icon" onclick="renameSubject('${s.id}')" title="Переименовать">✏️</button>
+        <button class="btn sm ghost icon danger" onclick="deleteSubject('${s.id}')" title="Удалить">🗑</button>
+      </div>
+    </div>
+    ${body}
+  </div>`;
+}
+
+function renderClass(sid, c) {
+  const secCount = (c.sections || []).length;
+  const open = isOpen(c.id);
+  const body = open ? `
+    <div class="children">
+      ${ (c.sections || []).length
+          ? c.sections.map(sec => renderSection(sid, c.id, sec)).join('')
+          : `<div class="hint" style="padding:8px 0 4px">Нет разделов.</div>` }
+    </div>` : '';
+  return `
+  <div class="class ${open ? 'open' : ''}">
+    <div class="row-head" onclick="toggleOpen('${c.id}', event)">
+      <div class="head-left">
+        ${CHEV}
+        <div class="level-icon">🏫</div>
+        <div class="title-block">
+          <div class="title-main">${esc(c.name)}
+            <span class="count-pill">${secCount} ${plural(secCount,'раздел','раздела','разделов')}</span>
+          </div>
+        </div>
+      </div>
+      <div class="head-actions" onclick="event.stopPropagation()">
+        <button class="btn sm" onclick="addSection('${sid}','${c.id}')" title="Добавить раздел">➕ <span class="txt">Раздел</span></button>
+        <button class="btn sm ghost icon" onclick="renameClass('${sid}','${c.id}')" title="Переименовать">✏️</button>
+        <button class="btn sm ghost icon danger" onclick="deleteClass('${sid}','${c.id}')" title="Удалить">🗑</button>
+      </div>
+    </div>
+    ${body}
+  </div>`;
+}
+
+function renderSection(sid, cid, sec) {
+  const tCount = (sec.topics || []).length;
+  const open = isOpen(sec.id);
+  const body = open ? `
+    <div class="children">
+      ${ (sec.topics || []).length
+          ? sec.topics.map(t => renderTopic(sid, cid, sec.id, t)).join('')
+          : `<div class="hint" style="padding:8px 0 4px">Нет тем.</div>` }
+    </div>` : '';
+  return `
+  <div class="section ${open ? 'open' : ''}">
+    <div class="row-head" onclick="toggleOpen('${sec.id}', event)">
+      <div class="head-left">
+        ${CHEV}
+        <div class="level-icon">📂</div>
+        <div class="title-block">
+          <div class="title-main">${esc(sec.name)}
+            <span class="count-pill">${tCount} ${plural(tCount,'тема','темы','тем')}</span>
+          </div>
+        </div>
+      </div>
+      <div class="head-actions" onclick="event.stopPropagation()">
+        <button class="btn sm" onclick="addTopic('${sid}','${cid}','${sec.id}')" title="Добавить тему">➕ <span class="txt">Тема</span></button>
+        <button class="btn sm ghost icon" onclick="renameSection('${sid}','${cid}','${sec.id}')" title="Переименовать">✏️</button>
+        <button class="btn sm ghost icon danger" onclick="deleteSection('${sid}','${cid}','${sec.id}')" title="Удалить">🗑</button>
+      </div>
+    </div>
+    ${body}
+  </div>`;
+}
+
+function renderTopic(sid, cid, secid, t) {
+  const open = isOpen(t.id);
+  const badge = t.prType === 'no'
+    ? '<span class="badge no">п/р — нет</span>'
+    : t.prType === 'in_pres'
+      ? '<span class="badge pres">п/р — в презентации</span>'
+      : '<span class="badge ok">п/р — есть</span>';
+
+  const body = open ? `
+    <div class="children">
+      <div class="topic-body">
+        ${t.theoryText
+          ? `<div class="files-label" style="margin-top:2px">📖 Теория (текст)</div>
+             <div class="theory-block">${esc(t.theoryText)}</div>`
+          : `<div class="hint">Текст теории не добавлен.</div>`}
+
+        ${renderFileGroup('theoryFiles', 'Теория — файлы', 'theory', t.theoryFiles)}
+        ${renderFileGroup('presentationFiles', 'Презентация', 'pres', t.presentationFiles)}
+        ${renderFileGroup('prFiles', 'Проверочная работа', 'pr', t.prFiles)}
+      </div>
+    </div>` : '';
+
+  return `
+  <div class="topic ${open ? 'open' : ''}">
+    <div class="row-head" onclick="toggleOpen('${t.id}', event)">
+      <div class="head-left">
+        ${CHEV}
+        <div class="level-icon">📝</div>
+        <div class="title-block">
+          <div class="title-main">${esc(t.name)} ${badge}</div>
+        </div>
+      </div>
+      <div class="head-actions" onclick="event.stopPropagation()">
+        <button class="btn sm ghost icon" onclick="editTopic('${sid}','${cid}','${secid}','${t.id}')" title="Редактировать">✏️</button>
+        <button class="btn sm ghost icon danger" onclick="deleteTopic('${sid}','${cid}','${secid}','${t.id}')" title="Удалить">🗑</button>
+      </div>
+    </div>
+    ${body}
+  </div>`;
+}
+
+function renderFileGroup(key, label, cls, files) {
+  if (!files || !files.length) return '';
+  return `
+    <div class="files-group">
+      <div class="files-label">${label}</div>
+      <div class="files-row">
+        ${files.map(f => `
+          <a class="file-chip ${cls}" href="${f.data}" download="${esc(f.name)}" title="${esc(f.name)}">
+            <span class="ext">${iconFor(f.name)}</span>
+            <span class="nm">${esc(f.name)}</span>
+          </a>`).join('')}
+      </div>
+    </div>`;
+}
+
+function iconFor(name) {
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  if (['pdf'].includes(ext)) return '📕';
+  if (['doc','docx'].includes(ext)) return '📘';
+  if (['ppt','pptx'].includes(ext)) return '📊';
+  if (['xls','xlsx','csv'].includes(ext)) return '📗';
+  if (['png','jpg','jpeg','gif','svg','webp'].includes(ext)) return '🖼';
+  if (['mp4','mov','avi','webm'].includes(ext)) return '🎬';
+  if (['mp3','wav','ogg'].includes(ext)) return '🎵';
+  if (['zip','rar','7z'].includes(ext)) return '🗜';
+  return '📄';
+}
+
+function plural(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+  return many;
+}
+
+/* ---------- ПОИСК ---------- */
+const findSubject = id => data.find(s => s.id === id);
+const findClass = (sid, cid) => { const s = findSubject(sid); return s && s.classes.find(c => c.id === cid); };
+const findSection = (sid, cid, secid) => { const c = findClass(sid, cid); return c && c.sections.find(x => x.id === secid); };
+const findTopic = (sid, cid, secid, tid) => { const sec = findSection(sid, cid, secid); return sec && sec.topics.find(t => t.id === tid); };
+
+/* ---------- TOAST ---------- */
+function toast(msg, type) {
+  const w = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type || '');
+  el.textContent = msg;
+  w.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 320); }, 2400);
+}
+
+/* ---------- МОДАЛКА ---------- */
+let modalOnMount = null;
+function openModal(html) {
+  const b = document.getElementById('modalBackdrop');
+  b.innerHTML = html;
+  b.classList.add('show');
+  if (modalOnMount) { const fn = modalOnMount; modalOnMount = null; setTimeout(() => fn(b), 20); }
+}
+function closeModal() {
+  const b = document.getElementById('modalBackdrop');
+  b.classList.remove('show');
+  setTimeout(() => { b.innerHTML = ''; }, 240);
+}
+document.getElementById('modalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'modalBackdrop') closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* =========================================================
+   СУБЪЕКТ
+   ========================================================= */
+function openSubjectModal() {
+  openModal(`
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h3>Новый предмет</h3>
+        <div class="sub">Создайте категорию верхнего уровня</div>
+      </div>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Название предмета</label>
+        <input type="text" id="subjName" placeholder="Например: История, Математика, Физика">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal()">Отмена</button>
+      <button class="btn primary" onclick="createSubject()">Создать предмет</button>
+    </div>
+  </div>`);
+  modalOnMount = () => setTimeout(() => document.getElementById('subjName')?.focus(), 60);
+}
+function createSubject() {
+  const name = document.getElementById('subjName').value.trim();
+  if (!name) return toast('Введите название предмета', 'err');
+  data.push({ id: uid(), name, classes: [] });
+  closeModal(); render();
+  toast('Предмет добавлен', 'ok');
+}
+function renameSubject(id) {
+  const s = findSubject(id);
+  const name = prompt('Новое название предмета:', s.name);
+  if (name && name.trim()) { s.name = name.trim(); render(); }
+}
+function deleteSubject(id) {
+  if (!confirm('Удалить предмет со всем содержимым?')) return;
+  data = data.filter(s => s.id !== id); render();
+  toast('Предмет удалён');
+}
+
+/* =========================================================
+   КЛАСС / РАЗДЕЛ
+   ========================================================= */
+function addClass(sid) {
+  const name = prompt('Название класса (например: 10А):');
+  if (!name || !name.trim()) return;
+  findSubject(sid).classes.push({ id: uid(), name: name.trim(), sections: [] });
+  openSet.add(sid); render();
+  toast('Класс добавлен', 'ok');
+}
+function renameClass(sid, cid) {
+  const c = findClass(sid, cid);
+  const name = prompt('Новое название класса:', c.name);
+  if (name && name.trim()) { c.name = name.trim(); render(); }
+}
+function deleteClass(sid, cid) {
+  if (!confirm('Удалить класс со всем содержимым?')) return;
+  const s = findSubject(sid); s.classes = s.classes.filter(c => c.id !== cid); render();
+  toast('Класс удалён');
+}
+
+function addSection(sid, cid) {
+  const name = prompt('Название раздела:');
+  if (!name || !name.trim()) return;
+  findClass(sid, cid).sections.push({ id: uid(), name: name.trim(), topics: [] });
+  openSet.add(cid); render();
+  toast('Раздел добавлен', 'ok');
+}
+function renameSection(sid, cid, secid) {
+  const sec = findSection(sid, cid, secid);
+  const name = prompt('Новое название раздела:', sec.name);
+  if (name && name.trim()) { sec.name = name.trim(); render(); }
+}
+function deleteSection(sid, cid, secid) {
+  if (!confirm('Удалить раздел со всем содержимым?')) return;
+  const c = findClass(sid, cid); c.sections = c.sections.filter(s => s.id !== secid); render();
+  toast('Раздел удалён');
+}
+
+/* =========================================================
+   ТЕМА
+   ========================================================= */
+function addTopic(sid, cid, secid) { openTopicModal(sid, cid, secid, null); }
+function editTopic(sid, cid, secid, tid) { openTopicModal(sid, cid, secid, findTopic(sid, cid, secid, tid)); }
+
+function openTopicModal(sid, cid, secid, topic) {
+  const isEdit = !!topic;
+  const t = topic || { name: '', theoryText: '', theoryFiles: [], presentationFiles: [], prType: 'no', prFiles: [] };
+
+  openModal(`
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h3>${isEdit ? 'Редактировать тему' : 'Новая тема'}</h3>
+        <div class="sub">Теория, презентация и проверочная работа</div>
+      </div>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="field">
+        <label>Название темы</label>
+        <input type="text" id="topicName" value="${esc(t.name)}" placeholder="Например: Первая мировая война">
+      </div>
+
+      <div class="field">
+        <label>Теория (текст)</label>
+        <textarea id="theoryText" placeholder="Введите текст теории...">${esc(t.theoryText || '')}</textarea>
+      </div>
+
+      <div class="field">
+        <label>Файлы теории</label>
+        <label class="upload-zone">
+          <span class="ic">📎</span>
+          <span>Нажмите, чтобы выбрать файлы (несколько)</span>
+          <input type="file" id="theoryFilesInput" multiple>
+        </label>
+        <div class="file-edit-list" id="theoryFilesList"></div>
+        <div class="hint">Файлы встраиваются в JSON. Для очень больших файлов используйте ссылки в тексте.</div>
+      </div>
+
+      <div class="field">
+        <label>Файлы презентации</label>
+        <label class="upload-zone">
+          <span class="ic">📊</span>
+          <span>Нажмите, чтобы выбрать файлы (несколько)</span>
+          <input type="file" id="presFilesInput" multiple>
+        </label>
+        <div class="file-edit-list" id="presFilesList"></div>
+      </div>
+
+      <div class="field">
+        <label>Проверочная работа</label>
+        <div class="pr-options">
+          <label><input type="radio" name="prType" value="no" ${t.prType === 'no' ? 'checked' : ''}> нет п/р</label>
+          <label><input type="radio" name="prType" value="in_pres" ${t.prType === 'in_pres' ? 'checked' : ''}> в презентации</label>
+          <label><input type="radio" name="prType" value="yes" ${t.prType === 'yes' ? 'checked' : ''}> есть отдельная</label>
+        </div>
+        <div id="prFilesBlock" class="${t.prType === 'yes' ? '' : 'hidden'}" style="margin-top:12px">
+          <label class="upload-zone">
+            <span class="ic">✅</span>
+            <span>Файлы проверочной работы</span>
+            <input type="file" id="prFilesInput" multiple>
+          </label>
+          <div class="file-edit-list" id="prFilesList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal()">Отмена</button>
+      <button class="btn primary" onclick="saveTopic('${sid}','${cid}','${secid}','${isEdit ? t.id : ''}')">
+        ${isEdit ? 'Сохранить изменения' : 'Создать тему'}
+      </button>
+    </div>
+  </div>`, () => {});
+
+  modalOnMount = (root) => {
+    const theoryFiles = (t.theoryFiles || []).slice();
+    const presFiles = (t.presentationFiles || []).slice();
+    const prFiles = (t.prFiles || []).slice();
+
+    const wrap = root.querySelector('.modal');
+    wrap._theoryFiles = theoryFiles;
+    wrap._presFiles = presFiles;
+    wrap._prFiles = prFiles;
+
+    const listMap = { theoryFilesList: theoryFiles, presFilesList: presFiles, prFilesList: prFiles };
+
+    renderEditList('theoryFilesList', theoryFiles);
+    renderEditList('presFilesList', presFiles);
+    renderEditList('prFilesList', prFiles);
+
+    root.querySelector('#theoryFilesInput').addEventListener('change', e => {
+      readFiles(e.target.files, theoryFiles, () => renderEditList('theoryFilesList', theoryFiles));
+    });
+    root.querySelector('#presFilesInput').addEventListener('change', e => {
+      readFiles(e.target.files, presFiles, () => renderEditList('presFilesList', presFiles));
+    });
+    root.querySelector('#prFilesInput').addEventListener('change', e => {
+      readFiles(e.target.files, prFiles, () => renderEditList('prFilesList', prFiles));
+    });
+    root.querySelectorAll('input[name="prType"]').forEach(r => {
+      r.addEventListener('change', () => {
+        const v = root.querySelector('input[name="prType"]:checked').value;
+        root.querySelector('#prFilesBlock').classList.toggle('hidden', v !== 'yes');
+      });
+    });
+
+    window.renderEditList = renderEditList;
+  };
+}
+
+function renderEditList(listId, files) {
+  const el = document.getElementById(listId);
+  if (!el) return;
+  if (!files.length) { el.innerHTML = ''; return; }
+  el.innerHTML = files.map((f, i) =>
+    `<div class="file-edit-item">
+       <span class="nm">${iconFor(f.name)} ${esc(f.name)}</span>
+       <button type="button" onclick="removeEditFile('${listId}', ${i})">✕</button>
+     </div>`).join('');
+}
+function removeEditFile(listId, idx) {
+  const modal = document.querySelector('#modalBackdrop .modal');
+  const arr = listId === 'theoryFilesList' ? modal._theoryFiles
+            : listId === 'presFilesList' ? modal._presFiles
+            : modal._prFiles;
+  arr.splice(idx, 1);
+  renderEditList(listId, arr);
+}
+
+function readFiles(fileList, target, cb) {
+  const files = Array.from(fileList);
+  if (!files.length) return;
+  let done = 0;
+  files.forEach(file => {
+    const r = new FileReader();
+    r.onload = () => {
+      target.push({ name: file.name, data: r.result });
+      if (++done === files.length) cb();
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+function saveTopic(sid, cid, secid, tid) {
+  const modal = document.querySelector('#modalBackdrop .modal');
+  const name = modal.querySelector('#topicName').value.trim();
+  if (!name) return toast('Введите название темы', 'err');
+  const theoryText = modal.querySelector('#theoryText').value;
+  const prType = modal.querySelector('input[name="prType"]:checked').value;
+  const theoryFiles = modal._theoryFiles;
+  const presentationFiles = modal._presFiles;
+  const prFiles = prType === 'yes' ? modal._prFiles : [];
+
+  const sec = findSection(sid, cid, secid);
+  if (tid) {
+    Object.assign(sec.topics.find(t => t.id === tid),
+      { name, theoryText, theoryFiles, presentationFiles, prType, prFiles });
+    toast('Тема обновлена', 'ok');
+  } else {
+    const nt = { id: uid(), name, theoryText, theoryFiles, presentationFiles, prType, prFiles };
+    sec.topics.push(nt);
+    openSet.add(nt.id);
+    toast('Тема добавлена', 'ok');
+  }
+  openSet.add(secid);
+  closeModal(); render();
+}
+
+function deleteTopic(sid, cid, secid, tid) {
+  if (!confirm('Удалить тему?')) return;
+  const sec = findSection(sid, cid, secid);
+  sec.topics = sec.topics.filter(t => t.id !== tid);
+  render(); toast('Тема удалена');
+}
+
+/* =========================================================
+   JSON
+   ========================================================= */
+function saveJSON() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'academia_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Файл сохранён', 'ok');
+}
+
+function loadJSON(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const parsed = JSON.parse(r.result);
+      if (!Array.isArray(parsed)) throw new Error('Корень JSON должен быть массивом предметов');
+      data = parsed;
+      // раскрываем всё, что было сохранено, если есть подсказка
+      render();
+      toast('Данные загружены', 'ok');
+    } catch (e) {
+      toast('Ошибка загрузки: ' + e.message, 'err');
+    }
+    ev.target.value = '';
+  };
+  r.readAsText(file);
+}
+
+function resetAll() {
+  if (!confirm('Удалить все данные без возможности восстановления?')) return;
+  data = []; openSet.clear(); render(); toast('Все данные очищены');
+}
+
+/* ---------- СТАРТ ---------- */
+render();
+</script>
+</body>
+</html>
